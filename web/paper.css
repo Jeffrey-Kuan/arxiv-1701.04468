@@ -1,0 +1,89 @@
+/* The web page of the paper: added to ximera.css by .github/workflows/web.yml. */
+
+/* Title and author(s), written by \arXmaketitle (web/web-copy.sh). */
+h1.paper-title {
+  text-align: center;
+  font-size: 1.8em;
+  line-height: 1.25;
+  margin: 1.2em 0 0.4em;
+}
+p.paper-author {
+  text-align: center;
+  margin: 0 0 1.5em;
+}
+/* The link to the PDF at the top of the page. */
+p.paper-pdf-link {
+  text-align: right;
+  margin: 0.5em 0 0;
+}
+/* Pictures no wider than the text. */
+.image-environment img, .image-environment svg, .figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Theorem, lemma, ...: the name ("Lemma 1") is a real heading at the start
+   of the box (latex/xm-a11y.4ht). Switch off the name that Ximera prints
+   with CSS, and make the heading look like it: bold, on the same line as
+   the text. (As in the Ximera sandbox, src/custom.css.) */
+.theorem-like:has(> .theorem-like-heading)::before { content: none; }
+.theorem-like > .theorem-like-heading {
+  display: inline;
+  margin: 0 0.4em 0 0;
+  font-family: var(--ximera-font-sans, sans-serif);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+.theorem-like > .theorem-like-heading::after { content: "."; }
+.theorem-like > .theorem-like-heading:has(~ .theorem-like-title) { margin-right: 0; }
+.theorem-like > .theorem-like-heading:has(~ .theorem-like-title)::after { content: none; }
+
+/* Proofs and problems. Ximera's "margin: 1em 0" for them cancels the
+   centering of the text column, so they sat to the left of it. And a proof
+   had no "Proof." at its start. Both as in the PDF. */
+.ximera-content:not([data-xourse-layout]) > .theorem-like.proof,
+.ximera-content:not([data-xourse-layout]) > .problem-environment {
+  margin-left: auto;
+  margin-right: auto;
+}
+.theorem-like.proof::before {
+  content: "Proof.";
+  font-family: inherit;
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 400;
+  margin-right: 0.4em;
+}
+
+/* No scroll bar on displayed formulas. Ximera gives the box around each one
+   "overflow: auto"; a numbered formula reaches the box's right edge (its
+   number sits there), and MathJax's "?" button, shown when the formula has
+   the keyboard focus, sticks out past it, so a scroll bar appeared (on
+   Windows; a Mac hides it). */
+.ximera-content .mathjax-env,
+.ximera-content .mathjax-block {
+  overflow: visible;
+}
+
+/* The headings below the title are one level higher than tex4ht writes them
+   (h2 for a section, h3 for a subsection, ...; see the step "Heading levels
+   without a gap" in .github/workflows/web.yml). Ximera's rule for "body h4"
+   would now reach the headings of proof parts and of theorems, which used
+   to be h5: keep their spacing as it was. */
+h4.subsubsectionHead,
+h4.likesubsubsectionHead {
+  margin-top: 1.67em;
+  margin-bottom: 1.67em;
+  line-height: inherit;
+}
+h4.theorem-like-heading {
+  line-height: inherit;
+}
+
+/* The link under a picture that opens it by itself in a new tab
+   (web/static/alt-a11y.js). */
+.xm-open-picture {
+  margin: 0.3em 0 0;
+  font-size: 0.9em;
+  text-align: left;
+}

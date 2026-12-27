@@ -1,0 +1,69 @@
+# Compile one document to PDF, on request.
+#
+# This does not run by itself. It is started for a single .tex file, either
+# from the Actions tab (Build PDF > Run workflow) or by the "GitHub-PDF"
+# engine in TeXShop, which pushes the file, starts this, and downloads the
+# result.
+#
+# The PDF is attached to the run as a download named "pdf". Nothing is
+# published: the repository is private, and so is the download.
+#
+# The compile uses the newest TeX Live, with the packages listed in
+# .github/tl_packages. GitHub keeps a copy of that installation between
+# compiles; a package missing from the list is installed when needed (see
+# .github/compile.sh).
+
+name: Build PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "The .tex file to compile, for example main.tex"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX Live (from GitHub's copy when there is one)
+        uses: zauguin/install-texlive@v4.5.1
+        with:
+          package_file: .github/tl_packages
+
+      - name: Compile
+        env:
+          FILE: ${{ inputs.file }}
+        run: |
+          case "$FILE" in *.tex) ;; *) echo "::error::Not a .tex file: $FILE"; exit 1 ;; esac
+          test -f "$FILE" || { echo "::error::No such file in the repository: $FILE"; exit 1; }
+          lualatex --version | head -1
+          status=0
+          bash .github/compile.sh "$FILE" || status=$?
+          # Keep the PDF and the log under the document's own path, so the
+          # download says which document it is.
+          base="${FILE%.tex}"
+          mkdir -p "out/$(dirname "$FILE")"
+          [ -f "$base.pdf" ] && cp "$base.pdf" "out/$base.pdf"
+          [ -f "$base.log" ] && cp "$base.log" "out/$base.log"
+          if [ "$status" != 0 ]; then
+            echo "::error::LaTeX reported errors in $FILE"
+            grep -A3 -E '^!|:[0-9]+: ' "$base.log" | head -60 || true
+            exit "$status"
+          fi
+
+      - name: Attach the PDF to this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: out
+          retention-days: 14
+          if-no-files-found: warn
